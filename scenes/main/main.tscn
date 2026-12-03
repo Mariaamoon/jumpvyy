@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://b55ckemxomde7"]
+
+[node name="Main" type="Node2D" unique_id=901706346]
+
+[node name="level" type="Node2D" parent="." unique_id=1204376390]
+
+[node name="platforms" type="Node2D" parent="level" unique_id=1945522280]
+
+[node name="obstacles" type="Node2D" parent="level" unique_id=384618969]
+
+[node name="player" type="CharacterBody2D" parent="." unique_id=140450218]
+
+[node name="Sprite2D" type="Sprite2D" parent="player" unique_id=341577725]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="player" unique_id=587259113]
+
+[node name="Camera2D" type="Camera2D" parent="player" unique_id=2008094752]
