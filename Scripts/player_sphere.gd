@@ -1,19 +1,26 @@
 extends Node3D
+
 signal crashed
 
-@export var spawner: Node3D                 
-@export var radius: float = 0.5             
-@export var ground_y: float = 0.0           
+@export var spawner: Node3D
+@export var radius: float = 0.5
+@export var ground_y: float = 0.0
 @export var lanes: Array[float] = [-2.0, 0.0, 2.0]
+
 @export var lane_change_speed: float = 15.0
 @export var jump_force: float = 9.0
 @export var gravity: float = 25.0
 @export var restart_delay: float = 1.5
-@export var slide_time: float = 0.5          
-@export var squash_y: float = 0.4            
-@export var squash_xz: float = 1.3           
-@export var squash_speed: float = 20.0       
-@export var slam_speed: float = 18.0        
+
+@export var slide_time: float = 0.5
+@export var squash_y: float = 0.4
+@export var squash_xz: float = 1.3
+@export var squash_speed: float = 20.0
+@export var slam_speed: float = 18.0
+
+@export var jump_speed_factor: float = 1.0
+@export var gravity_speed_factor: float = 1.0
+
 var lane_index: int = 1
 var velocity_y: float = 0.0
 var dead: bool = false
@@ -21,49 +28,92 @@ var slide_left: float = 0.0
 var grounded: bool = true
 var base_scale: Vector3
 
+
 func _ready():
 	_add_key("move_left", KEY_A)
 	_add_key("move_right", KEY_D)
 	_add_key("move_jump", KEY_W)
 	_add_key("move_down", KEY_S)
+
 	base_scale = scale
+
 	if spawner == null:
 		spawner = find_spawner()
-	position = Vector3(lanes[lane_index], ground_y + radius, position.z)
+
+	position = Vector3(
+		lanes[lane_index],
+		ground_y + radius,
+		position.z
+	)
+
 
 func _process(delta):
+
 	if dead:
 		return
 
+	var speed_multiplier = 1.0
+
+	if is_instance_valid(spawner):
+		speed_multiplier = spawner.get_speed_multiplier()
+
+	var current_lane_speed = lane_change_speed * speed_multiplier
+
+	var current_jump_force = jump_force * speed_multiplier
+	
+	var current_gravity = gravity * speed_multiplier * speed_multiplier
+	
+	var current_slam_speed = slam_speed * speed_multiplier
+
 	if Input.is_action_just_pressed("move_left"):
 		lane_index = max(lane_index - 1, 0)
+
 	if Input.is_action_just_pressed("move_right"):
 		lane_index = min(lane_index + 1, lanes.size() - 1)
 
-	position.x = move_toward(position.x, lanes[lane_index], lane_change_speed * delta)
+	position.x = move_toward(
+		position.x,
+		lanes[lane_index],
+		current_lane_speed * delta
+	)
 
 	if Input.is_action_just_pressed("move_down"):
+
 		slide_left = slide_time
+
 		if not grounded:
-			velocity_y = -slam_speed   
-	slide_left = max(slide_left - delta, 0.0)
+			velocity_y = -current_slam_speed
+
+	slide_left = max(slide_left - delta * speed_multiplier, 0.0)
 
 	var sliding = slide_left > 0.0
-	var target = base_scale * (Vector3(squash_xz, squash_y, squash_xz) if sliding else Vector3.ONE)
-	scale = scale.lerp(target, clamp(squash_speed * delta, 0.0, 1.0))
+
+	var target = base_scale * (
+		Vector3(squash_xz, squash_y, squash_xz)
+		if sliding else Vector3.ONE
+	)
+
+	scale = scale.lerp(
+		target,
+		clamp(squash_speed * delta * speed_multiplier, 0.0, 1.0)
+	)
 
 	var floor_y = ground_y + radius * (scale.y / base_scale.y)
+
 	if grounded:
 		position.y = floor_y
 
 	if grounded and Input.is_action_just_pressed("move_jump"):
-		velocity_y = jump_force
+
+		velocity_y = current_jump_force
 		slide_left = 0.0
 		grounded = false
 
 	if not grounded:
-		velocity_y -= gravity * delta
+
+		velocity_y -= current_gravity * delta
 		position.y += velocity_y * delta
+
 		if position.y <= floor_y:
 			position.y = floor_y
 			velocity_y = 0.0
@@ -73,65 +123,111 @@ func _process(delta):
 
 
 func find_spawner() -> Node3D:
+
 	for n in get_tree().current_scene.find_children("*", "Node3D", true, false):
+
 		if "obstacles" in n:
 			return n
+
 	return null
 
 
 func _add_key(action: String, key: Key):
+
 	if not InputMap.has_action(action):
+
 		InputMap.add_action(action)
+
 		var ev = InputEventKey.new()
 		ev.physical_keycode = key
+
 		InputMap.action_add_event(action, ev)
 
+
 func check_crash():
+
 	if spawner == null:
 		return
+
 	var center = global_position
+
 	for obstacle in spawner.obstacles:
+
 		if not is_instance_valid(obstacle):
 			continue
+
 		for box in get_boxes(obstacle):
+
 			var closest = center.clamp(box.position, box.end)
 			var diff = center - closest
+
 			var axes = radius * (scale / base_scale)
-			var normalized = Vector3(diff.x / axes.x, diff.y / axes.y, diff.z / axes.z)
+
+			var normalized = Vector3(
+				diff.x / axes.x,
+				diff.y / axes.y,
+				diff.z / axes.z
+			)
+
 			if normalized.length() < 1.0:
 				crash()
 				return
 
+
 func get_boxes(obstacle: Node) -> Array[AABB]:
+
 	var boxes: Array[AABB] = []
+
 	var nodes = obstacle.find_children("*", "", true, false)
 	nodes.append(obstacle)
+
 	for n in nodes:
+
 		if n is VisualInstance3D:
 			boxes.append(n.global_transform * n.get_aabb())
+
 		elif n is CollisionShape3D and n.shape != null:
-			boxes.append(n.global_transform * n.shape.get_debug_mesh().get_aabb())
+			boxes.append(
+				n.global_transform * n.shape.get_debug_mesh().get_aabb()
+			)
+
 	return boxes
 
+
 func crash():
+
 	dead = true
 	crashed.emit()
+
 	show_dead_text()
-	get_tree().paused = true                        
+
+	get_tree().paused = true
+
 	await get_tree().create_timer(restart_delay, true).timeout
-	get_tree().paused = false                       
+
+	get_tree().paused = false
 	get_tree().reload_current_scene()
-	
+
+
 func show_dead_text():
+
 	var layer = CanvasLayer.new()
 	var label = Label.new()
+
 	label.text = "DEAD"
 	label.set_anchors_preset(Control.PRESET_FULL_RECT)
+
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+
 	label.add_theme_font_size_override("font_size", 140)
-	label.add_theme_color_override("font_color", Color(0.414, 0.017, 0.0, 1.0))
+	label.add_theme_color_override(
+		"font_color",
+		Color(0.414, 0.017, 0.0, 1.0)
+	)
+
 	label.add_theme_color_override("font_outline_color", Color.BLACK)
 	label.add_theme_constant_override("outline_size", 10)
+
 	layer.add_child(label)
 	add_child(layer)

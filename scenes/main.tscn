@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://b2tu5qnonkan1"]
 
-[ext_resource type="Script" uid="uid://wdr31glgus0m" path="res://scripts/obstacle_spawner.gd" id="1_o5qli"]
-[ext_resource type="Script" uid="uid://defd31p72tcyo" path="res://scenes/player_sphere.gd" id="1_tbgi4"]
+[ext_resource type="Script" uid="uid://wdr31glgus0m" path="res://Scripts/obstacle_spawner.gd" id="1_o5qli"]
+[ext_resource type="Script" uid="uid://defd31p72tcyo" path="res://Scripts/player_sphere.gd" id="1_tbgi4"]
 [ext_resource type="PackedScene" uid="uid://dkqolej4c4bs7" path="res://scenes/Obstacles/JumpObstacle.tscn" id="2_jyhfs"]
 [ext_resource type="PackedScene" uid="uid://ms5fl5qjxgrd" path="res://scenes/Obstacles/SlideObstacle.tscn" id="3_tbgi4"]
 [ext_resource type="PackedScene" uid="uid://cdmhfh0kpqe2l" path="res://scenes/Obstacles/BlockObstacle.tscn" id="4_tefeu"]
@@ -28,11 +28,11 @@ ambient_light_source = 3
 [node name="Ground" type="StaticBody3D" parent="." unique_id=1780242783]
 
 [node name="Ground_Mesh" type="MeshInstance3D" parent="Ground" unique_id=1711354302]
-transform = Transform3D(6, 0, 0, 0, 0.2, 0, 0, 0, 40, 0, -0.1, 20)
+transform = Transform3D(6, 0, 0, 0, 0.2, 0, 0, 0, 100, 0, -0.1, -50)
 mesh = SubResource("BoxMesh_sgp6g")
 
-[node name="Ground_Mesh2" type="MeshInstance3D" parent="Ground" unique_id=114637533]
-transform = Transform3D(6, 0, 0, 0, 0.2, 0, 0, 0, 40, 0, -0.1, -20)
+[node name="Ground_Mesh2" type="MeshInstance3D" parent="Ground" unique_id=1808105247]
+transform = Transform3D(6, 0, 0, 0, 0.2, 0, 0, 0, 100, 0, -0.1, 50)
 mesh = SubResource("BoxMesh_sgp6g")
 
 [node name="Player" type="Node3D" parent="." unique_id=266313183]
@@ -49,7 +49,8 @@ slide_obstacle = ExtResource("3_tbgi4")
 block_obstacle = ExtResource("4_tefeu")
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=1353204333]
-transform = Transform3D(0.9999998, 0, 0, 0, 1.0000001, 0, 0, 0, 1, 0, 2.155, 4.01)
+transform = Transform3D(1, 0, 0, 0, 0.9979089, -0.06463671, 0, 0.06463671, 0.9979089, 0, 4.360231, 9.218581)
+current = true
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1976929954]
 transform = Transform3D(1, 0, 0, 0, 0.8660254, 0.5, 0, -0.5, 0.8660254, 0, 4, -1.09)
