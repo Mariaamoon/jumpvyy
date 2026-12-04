@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://ms5fl5qjxgrd"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_f8erm"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_f8erm"]
+
+[node name="JumpObstacle" type="StaticBody3D" unique_id=2018525511]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1687491721]
+transform = Transform3D(2, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0, 1, 0)
+mesh = SubResource("BoxMesh_f8erm")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=866853622]
+transform = Transform3D(2, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0, 1, 0)
+shape = SubResource("BoxShape3D_f8erm")
