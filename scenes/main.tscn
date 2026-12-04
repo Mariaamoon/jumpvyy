@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://b2tu5qnonkan1"]
 
-[ext_resource type="Script" uid="uid://wdr31glgus0m" path="res://Scripts/obstacle_spawner.gd" id="1_o5qli"]
+[ext_resource type="Script" uid="uid://wdr31glgus0m" path="res://scripts/obstacle_spawner.gd" id="1_o5qli"]
+[ext_resource type="Script" uid="uid://defd31p72tcyo" path="res://scenes/player_sphere.gd" id="1_tbgi4"]
 [ext_resource type="PackedScene" uid="uid://dkqolej4c4bs7" path="res://scenes/Obstacles/JumpObstacle.tscn" id="2_jyhfs"]
 [ext_resource type="PackedScene" uid="uid://ms5fl5qjxgrd" path="res://scenes/Obstacles/SlideObstacle.tscn" id="3_tbgi4"]
 [ext_resource type="PackedScene" uid="uid://cdmhfh0kpqe2l" path="res://scenes/Obstacles/BlockObstacle.tscn" id="4_tefeu"]
@@ -39,6 +40,7 @@ mesh = SubResource("BoxMesh_sgp6g")
 [node name="player_sphere" type="MeshInstance3D" parent="Player" unique_id=1942886766]
 transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0, 0.4, 0)
 mesh = SubResource("SphereMesh_o5qli")
+script = ExtResource("1_tbgi4")
 
 [node name="ObstacleSpawner" type="Node3D" parent="." unique_id=1371774184]
 script = ExtResource("1_o5qli")
