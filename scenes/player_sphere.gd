@@ -8,57 +8,76 @@ signal crashed
 @export var lane_change_speed: float = 15.0
 @export var jump_force: float = 9.0
 @export var gravity: float = 25.0
-@export var restart_delay: float = 1.0
+@export var restart_delay: float = 1.5
+@export var slide_time: float = 0.5          
+@export var squash_y: float = 0.4            
+@export var squash_xz: float = 1.3           
+@export var squash_speed: float = 20.0       
+@export var slam_speed: float = 18.0        
 var lane_index: int = 1
 var velocity_y: float = 0.0
 var dead: bool = false
-var debug_timer: float = 0.0
-@export var debug: bool = true
+var slide_left: float = 0.0
+var grounded: bool = true
+var base_scale: Vector3
 
 func _ready():
 	_add_key("move_left", KEY_A)
 	_add_key("move_right", KEY_D)
 	_add_key("move_jump", KEY_W)
+	_add_key("move_down", KEY_S)
+	base_scale = scale
 	if spawner == null:
 		spawner = find_spawner()
-	if spawner == null:
-		print("PLAYER: !!! NO SPAWNER FOUND ")
-	else:
-		print("PLAYER: spawner found", spawner.get_path())
 	position = Vector3(lanes[lane_index], ground_y + radius, position.z)
-
 
 func _process(delta):
 	if dead:
 		return
 
-	if Input.is_action_just_pressed("ui_left") or Input.is_action_just_pressed("move_left"):
+	if Input.is_action_just_pressed("move_left"):
 		lane_index = max(lane_index - 1, 0)
-	if Input.is_action_just_pressed("ui_right") or Input.is_action_just_pressed("move_right"):
+	if Input.is_action_just_pressed("move_right"):
 		lane_index = min(lane_index + 1, lanes.size() - 1)
 
 	position.x = move_toward(position.x, lanes[lane_index], lane_change_speed * delta)
 
-	var floor_y = ground_y + radius
-	var on_ground = position.y <= floor_y + 0.01
+	if Input.is_action_just_pressed("move_down"):
+		slide_left = slide_time
+		if not grounded:
+			velocity_y = -slam_speed   
+	slide_left = max(slide_left - delta, 0.0)
 
-	if on_ground and (Input.is_action_just_pressed("ui_accept") or Input.is_action_just_pressed("ui_up") or Input.is_action_just_pressed("move_jump")):
-		velocity_y = jump_force
+	var sliding = slide_left > 0.0
+	var target = base_scale * (Vector3(squash_xz, squash_y, squash_xz) if sliding else Vector3.ONE)
+	scale = scale.lerp(target, clamp(squash_speed * delta, 0.0, 1.0))
 
-	velocity_y -= gravity * delta
-	position.y += velocity_y * delta
-
-	if position.y <= floor_y:
+	var floor_y = ground_y + radius * (scale.y / base_scale.y)
+	if grounded:
 		position.y = floor_y
-		velocity_y = 0.0
+
+	if grounded and Input.is_action_just_pressed("move_jump"):
+		velocity_y = jump_force
+		slide_left = 0.0
+		grounded = false
+
+	if not grounded:
+		velocity_y -= gravity * delta
+		position.y += velocity_y * delta
+		if position.y <= floor_y:
+			position.y = floor_y
+			velocity_y = 0.0
+			grounded = true
 
 	check_crash()
+
 
 func find_spawner() -> Node3D:
 	for n in get_tree().current_scene.find_children("*", "Node3D", true, false):
 		if "obstacles" in n:
 			return n
 	return null
+
 
 func _add_key(action: String, key: Key):
 	if not InputMap.has_action(action):
@@ -71,21 +90,17 @@ func check_crash():
 	if spawner == null:
 		return
 	var center = global_position
-	var closest_dist = INF
 	for obstacle in spawner.obstacles:
 		if not is_instance_valid(obstacle):
 			continue
 		for box in get_boxes(obstacle):
 			var closest = center.clamp(box.position, box.end)
-			var d = center.distance_to(closest)
-			closest_dist = min(closest_dist, d)
-			if d < radius:
+			var diff = center - closest
+			var axes = radius * (scale / base_scale)
+			var normalized = Vector3(diff.x / axes.x, diff.y / axes.y, diff.z / axes.z)
+			if normalized.length() < 1.0:
 				crash()
 				return
-
-	if debug and Time.get_ticks_msec() - debug_timer > 500:
-		debug_timer = Time.get_ticks_msec()
-		print("player pos: ", global_position, " | obstacles: ", spawner.obstacles.size(), " | closest dist: ", closest_dist)
 
 func get_boxes(obstacle: Node) -> Array[AABB]:
 	var boxes: Array[AABB] = []
@@ -101,6 +116,22 @@ func get_boxes(obstacle: Node) -> Array[AABB]:
 func crash():
 	dead = true
 	crashed.emit()
-	print("Crashed!")
-	await get_tree().create_timer(restart_delay).timeout
+	show_dead_text()
+	get_tree().paused = true                        
+	await get_tree().create_timer(restart_delay, true).timeout
+	get_tree().paused = false                       
 	get_tree().reload_current_scene()
+	
+func show_dead_text():
+	var layer = CanvasLayer.new()
+	var label = Label.new()
+	label.text = "DEAD"
+	label.set_anchors_preset(Control.PRESET_FULL_RECT)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 140)
+	label.add_theme_color_override("font_color", Color(0.414, 0.017, 0.0, 1.0))
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 10)
+	layer.add_child(label)
+	add_child(layer)
