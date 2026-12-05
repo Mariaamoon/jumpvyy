@@ -12,7 +12,11 @@ config_version=5
 
 config/name="main app"
 run/main_scene="uid://b2tu5qnonkan1"
-config/features=PackedStringArray("4.6", "Forward Plus")
+config/features=PackedStringArray("4.7", "Forward Plus")
+
+[autoload]
+
+AudioManager="*res://Scripts/audio_manager.gd"
 
 [display]
 
