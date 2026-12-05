@@ -1,5 +1,6 @@
 extends Node3D
 
+
 @export var jump_obstacle: PackedScene
 @export var slide_obstacle: PackedScene
 @export var block_obstacle: PackedScene
@@ -14,8 +15,8 @@ extends Node3D
 @export var bad_window: float = 0.30
 
 @export var spawn_distance: float = 55.0
-@export var min_obstacle_distance: float = 5
-@export var base_spawn_interval: float = 5
+@export var min_obstacle_distance: float = 10
+@export var base_spawn_interval: float = 10
 @export var base_speed: float = 12.0
 
 @export var difficulty_start_time: float = 0
