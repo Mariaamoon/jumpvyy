@@ -10,7 +10,7 @@ const SOUND_VOLUMES_DB: Dictionary = {
 }
 
 
-func play_sound(stream: AudioStream, sound_name: String) -> void:
+func play_sound(stream: AudioStream, sound_name: String, quality: String = "perfect") -> void:
 	if stream == null:
 		return
 
@@ -19,6 +19,15 @@ func play_sound(stream: AudioStream, sound_name: String) -> void:
 	player.volume_db = MASTER_VOLUME_DB + float(
 		SOUND_VOLUMES_DB.get(sound_name, 0.0)
 	)
+	match quality:
+		"good":
+			player.pitch_scale = 0.96
+		"bad":
+			player.pitch_scale = 0.82
+			player.volume_db -= 4.0
+		"miss":
+			player.pitch_scale = 0.68
+			player.volume_db -= 9.0
 	player.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(player)
 	player.finished.connect(player.queue_free)

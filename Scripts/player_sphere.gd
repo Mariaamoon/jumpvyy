@@ -66,10 +66,16 @@ func _process(delta):
 	var current_slam_speed = slam_speed * speed_multiplier
 
 	if Input.is_action_just_pressed("move_left"):
+		var previous_lane = lane_index
 		lane_index = max(lane_index - 1, 0)
+		if lane_index != previous_lane:
+			register_movement("left")
 
 	if Input.is_action_just_pressed("move_right"):
+		var previous_lane = lane_index
 		lane_index = min(lane_index + 1, lanes.size() - 1)
+		if lane_index != previous_lane:
+			register_movement("right")
 
 	position.x = move_toward(
 		position.x,
@@ -80,6 +86,7 @@ func _process(delta):
 	if Input.is_action_just_pressed("move_down"):
 
 		slide_left = slide_time
+		register_movement("down")
 
 		if not grounded:
 			velocity_y = -current_slam_speed
@@ -108,6 +115,7 @@ func _process(delta):
 		velocity_y = current_jump_force
 		slide_left = 0.0
 		grounded = false
+		register_movement("up")
 
 	if not grounded:
 
@@ -130,6 +138,11 @@ func find_spawner() -> Node3D:
 			return n
 
 	return null
+
+
+func register_movement(action: String) -> void:
+	if is_instance_valid(spawner) and spawner.has_method("register_player_action"):
+		spawner.register_player_action(action)
 
 
 func _add_key(action: String, key: Key):
