@@ -27,6 +27,7 @@ var dead: bool = false
 var slide_left: float = 0.0
 var grounded: bool = true
 var base_scale: Vector3
+const HIT_NOTE: AudioStream = preload("res://assets/hit.wav")
 
 
 func _ready():
@@ -36,7 +37,6 @@ func _ready():
 	_add_key("move_down", KEY_S)
 
 	base_scale = scale
-
 	if spawner == null:
 		spawner = find_spawner()
 
@@ -197,6 +197,7 @@ func get_boxes(obstacle: Node) -> Array[AABB]:
 func crash():
 
 	dead = true
+	AudioManager.play_sound(HIT_NOTE, "hit")
 	crashed.emit()
 
 	show_dead_text()
