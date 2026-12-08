@@ -6,9 +6,42 @@
 [ext_resource type="PackedScene" uid="uid://ms5fl5qjxgrd" path="res://scenes/Obstacles/SlideObstacle.tscn" id="3_tbgi4"]
 [ext_resource type="PackedScene" uid="uid://cdmhfh0kpqe2l" path="res://scenes/Obstacles/BlockObstacle.tscn" id="4_tefeu"]
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jgsvl"]
+albedo_color = Color(1.3717264e-06, 0.009091183, 0.1855079, 1)
+roughness = 0.5
+emission_enabled = true
+emission = Color(0.14933334, 0, 0.16, 1)
+emission_energy_multiplier = 3.0
+
 [sub_resource type="BoxMesh" id="BoxMesh_sgp6g"]
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tbgi4"]
+albedo_color = Color(1, 0.6, 0.6, 1)
+roughness = 0.5
+emission_enabled = true
+emission = Color(0.7607843, 0, 0.23137255, 1)
+emission_energy_multiplier = 0.38
+
 [sub_resource type="SphereMesh" id="SphereMesh_o5qli"]
+
+[sub_resource type="Environment" id="Environment_3gqsr"]
+background_mode = 1
+background_color = Color(0.09791676, 2.8866418e-05, 0.12496609, 1)
+background_energy_multiplier = 0.9
+ambient_light_source = 2
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 0.43
+glow_enabled = true
+glow_intensity = 0.99
+glow_strength = 1.24
+glow_hdr_threshold = 0.69
+glow_hdr_scale = 1.85
+glow_hdr_luminance_cap = 91.34
+glow_map_strength = 0.63
+adjustment_enabled = true
+adjustment_brightness = 1.19
+adjustment_contrast = 1.135
+adjustment_saturation = 1.14
 
 [sub_resource type="PhysicalSkyMaterial" id="PhysicalSkyMaterial_jyhfs"]
 turbidity = 0.0
@@ -29,18 +62,24 @@ ambient_light_source = 3
 
 [node name="Ground_Mesh" type="MeshInstance3D" parent="Ground" unique_id=1711354302]
 transform = Transform3D(6, 0, 0, 0, 0.2, 0, 0, 0, 100, 0, -0.1, -50)
+material_override = SubResource("StandardMaterial3D_jgsvl")
 mesh = SubResource("BoxMesh_sgp6g")
 
 [node name="Ground_Mesh2" type="MeshInstance3D" parent="Ground" unique_id=1808105247]
 transform = Transform3D(6, 0, 0, 0, 0.2, 0, 0, 0, 100, 0, -0.1, 50)
+material_override = SubResource("StandardMaterial3D_jgsvl")
 mesh = SubResource("BoxMesh_sgp6g")
 
 [node name="Player" type="Node3D" parent="." unique_id=266313183]
 
 [node name="player_sphere" type="MeshInstance3D" parent="Player" unique_id=1942886766]
 transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0, 0.4, 0)
+material_override = SubResource("StandardMaterial3D_tbgi4")
 mesh = SubResource("SphereMesh_o5qli")
 script = ExtResource("1_tbgi4")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Player/player_sphere" unique_id=1376171014]
+environment = SubResource("Environment_3gqsr")
 
 [node name="ObstacleSpawner" type="Node3D" parent="." unique_id=1371774184]
 script = ExtResource("1_o5qli")

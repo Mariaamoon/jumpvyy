@@ -1,7 +1,11 @@
 [gd_scene format=3 uid="uid://cdmhfh0kpqe2l"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f8erm"]
-albedo_color = Color(1, 0, 0, 1)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tbgi4"]
+albedo_color = Color(0, 0.4756825, 0.8207401, 1)
+roughness = 0.5
+emission_enabled = true
+emission = Color(0, 0.10000014, 1, 1)
+emission_energy_multiplier = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_f8erm"]
 
@@ -11,7 +15,7 @@ albedo_color = Color(1, 0, 0, 1)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1687491721]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 0.5, 0, 1, 0)
-material_override = SubResource("StandardMaterial3D_f8erm")
+material_override = SubResource("StandardMaterial3D_tbgi4")
 mesh = SubResource("BoxMesh_f8erm")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=866853622]
