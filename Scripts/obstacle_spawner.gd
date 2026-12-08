@@ -26,9 +26,17 @@ extends Node3D
 @export var interval_decrease: float = 0.3
 @export var max_speed: float = 22.0
 @export var min_spawn_interval: float = 0.4
-
 @export var start_in_hard_mode: bool = false
+@export var pass_points: int = 100
+@export var perfect_points: int = 100
+@export var good_points: int = 50
+@export var bad_points: int = 20
 
+var score: int = 0
+var score_label: Label
+var player_z: float = 5.0           
+var current_pattern_id: int = 0
+var scored_patterns: Dictionary = {}
 var spawn_timer: float = 0.0
 var elapsed_time: float = 0.0
 
@@ -47,6 +55,7 @@ var pattern_bag: Array[int] = []
 
 func _ready():
 	randomize()
+	create_score_label()
 
 	move_speed = base_speed
 	spawn_interval = base_spawn_interval
@@ -127,7 +136,7 @@ func get_next_pattern() -> int:
 
 
 func spawn_pattern():
-
+	current_pattern_id += 1
 	var pattern_type = get_next_pattern()
 
 	match pattern_type:
@@ -170,6 +179,7 @@ func create_obstacle(scene: PackedScene, lane_x: float):
 	)
 
 	obstacles.append(obstacle)
+	obstacle.set_meta("pattern_id", current_pattern_id)
 
 
 func create_timing_cue(expected_action: String, beat_color: Color) -> void:
@@ -262,14 +272,17 @@ func register_player_action(action: String) -> void:
 				quality = "perfect"
 				judgement = "PERFECT"
 				judgement_color = Color(0.2, 1.0, 0.35)
+				add_score(perfect_points)
 			elif best_error <= good_window:
 				quality = "good"
 				judgement = "GOOD"
 				judgement_color = Color(1.0, 0.85, 0.15)
+				add_score(good_points)
 			else:
 				quality = "bad"
 				judgement = "EARLY" if signed_error < 0.0 else "LATE"
 				judgement_color = Color(1.0, 0.45, 0.15)
+				add_score(bad_points)
 		else:
 			judgement = "WRONG MOVE"
 
@@ -316,7 +329,32 @@ func move_obstacles(delta):
 			continue
 
 		obstacle.position.z += move_speed * delta
-
+		var id: int = obstacle.get_meta("pattern_id", -1)
+		if id != -1 and not scored_patterns.has(id) and obstacle.global_position.z > player_z + 1.0:
+			scored_patterns[id] = true
+			add_score(pass_points)
 		if obstacle.position.z > 8.0:
 			obstacles.erase(obstacle)
 			obstacle.queue_free()
+
+func create_score_label() -> void:
+	var layer := CanvasLayer.new()
+	score_label = Label.new()
+	score_label.position = Vector2(30, 20)
+	score_label.text = "Score: 0"
+	score_label.add_theme_font_size_override("font_size", 40)
+	score_label.add_theme_color_override("font_color", Color.WHITE)
+	score_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	score_label.add_theme_constant_override("outline_size", 6)
+	layer.add_child(score_label)
+	add_child(layer)
+
+
+func add_score(amount: int) -> void:
+	score += amount
+	score_label.text = "Score: " + str(score)
+
+
+func reset_score() -> void:
+	score = 0
+	score_label.text = "Score: 0"

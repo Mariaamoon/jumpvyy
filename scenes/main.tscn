@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://b2tu5qnonkan1"]
 
-[ext_resource type="Script" uid="uid://wdr31glgus0m" path="res://Scripts/obstacle_spawner.gd" id="1_o5qli"]
-[ext_resource type="Script" uid="uid://defd31p72tcyo" path="res://Scripts/player_sphere.gd" id="1_tbgi4"]
+[ext_resource type="Script" uid="uid://wdr31glgus0m" path="res://scripts/obstacle_spawner.gd" id="1_o5qli"]
+[ext_resource type="Script" uid="uid://defd31p72tcyo" path="res://scripts/player_sphere.gd" id="1_tbgi4"]
 [ext_resource type="PackedScene" uid="uid://dkqolej4c4bs7" path="res://scenes/Obstacles/JumpObstacle.tscn" id="2_jyhfs"]
 [ext_resource type="PackedScene" uid="uid://ms5fl5qjxgrd" path="res://scenes/Obstacles/SlideObstacle.tscn" id="3_tbgi4"]
 [ext_resource type="PackedScene" uid="uid://cdmhfh0kpqe2l" path="res://scenes/Obstacles/BlockObstacle.tscn" id="4_tefeu"]

@@ -39,7 +39,8 @@ func _ready():
 	base_scale = scale
 	if spawner == null:
 		spawner = find_spawner()
-
+	if is_instance_valid(spawner):
+		spawner.player_z = global_position.z
 	position = Vector3(
 		lanes[lane_index],
 		ground_y + radius,
@@ -212,7 +213,8 @@ func crash():
 	dead = true
 	AudioManager.play_sound(HIT_NOTE, "hit")
 	crashed.emit()
-
+	if is_instance_valid(spawner) and spawner.has_method("reset_score"):
+		spawner.reset_score()
 	show_dead_text()
 
 	get_tree().paused = true
