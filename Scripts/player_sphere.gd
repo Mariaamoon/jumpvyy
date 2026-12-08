@@ -6,21 +6,23 @@ signal crashed
 @export var radius: float = 0.5
 @export var ground_y: float = 0.0
 @export var lanes: Array[float] = [-2.0, 0.0, 2.0]
-
 @export var lane_change_speed: float = 15.0
 @export var jump_force: float = 9.0
 @export var gravity: float = 25.0
 @export var restart_delay: float = 1.5
-
 @export var slide_time: float = 0.5
 @export var squash_y: float = 0.4
 @export var squash_xz: float = 1.3
 @export var squash_speed: float = 20.0
 @export var slam_speed: float = 18.0
-
 @export var jump_speed_factor: float = 1.0
 @export var gravity_speed_factor: float = 1.0
+@export var max_hp: int = 3
+@export var invincible_time: float = 1.5   
 
+var hp: int = 3
+var invincible_left: float = 0.0
+var hp_label: Label
 var lane_index: int = 1
 var velocity_y: float = 0.0
 var dead: bool = false
@@ -41,6 +43,8 @@ func _ready():
 		spawner = find_spawner()
 	if is_instance_valid(spawner):
 		spawner.player_z = global_position.z
+	hp = max_hp
+	create_hp_label()
 	position = Vector3(
 		lanes[lane_index],
 		ground_y + radius,
@@ -52,7 +56,11 @@ func _process(delta):
 
 	if dead:
 		return
-
+	if invincible_left > 0.0:
+		invincible_left -= delta
+		visible = int(invincible_left * 10) % 2 == 0   # blink while invincible
+		if invincible_left <= 0.0:
+			visible = true
 	var speed_multiplier = 1.0
 
 	if is_instance_valid(spawner):
@@ -157,26 +165,22 @@ func _add_key(action: String, key: Key):
 
 		InputMap.action_add_event(action, ev)
 
-
 func check_crash():
 
 	if spawner == null:
 		return
 
+	if invincible_left > 0.0:
+		return
+
 	var center = global_position
-
 	for obstacle in spawner.obstacles:
-
 		if not is_instance_valid(obstacle):
 			continue
-
 		for box in get_boxes(obstacle):
-
 			var closest = center.clamp(box.position, box.end)
 			var diff = center - closest
-
 			var axes = radius * (scale / base_scale)
-
 			var normalized = Vector3(
 				diff.x / axes.x,
 				diff.y / axes.y,
@@ -184,10 +188,55 @@ func check_crash():
 			)
 
 			if normalized.length() < 1.0:
-				crash()
+				take_hit(obstacle)
+				return
+			if normalized.length() < 1.0:
+				take_hit(obstacle)
 				return
 
+func take_hit(obstacle: Node3D):
 
+	hp -= 1
+	update_hp_label()
+
+	if is_instance_valid(spawner):
+		var id: int = obstacle.get_meta("pattern_id", -1)
+		if id != -1:
+			spawner.scored_patterns[id] = true
+
+		if spawner.has_method("reset_score"):
+			spawner.reset_score()
+
+	if hp <= 0:
+		crash()
+	else:
+		AudioManager.play_sound(HIT_NOTE, "hit")
+		invincible_left = invincible_time
+
+func create_hp_label():
+
+	var layer = CanvasLayer.new()
+	hp_label = Label.new()
+
+	hp_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	hp_label.offset_left = -220.0
+	hp_label.offset_top = 20.0
+	hp_label.offset_right = -30.0
+	hp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+
+	hp_label.add_theme_font_size_override("font_size", 40)
+	hp_label.add_theme_color_override("font_color", Color(1.0, 0.3, 0.3))
+	hp_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	hp_label.add_theme_constant_override("outline_size", 6)
+
+	layer.add_child(hp_label)
+	add_child(layer)
+	update_hp_label()
+
+
+func update_hp_label():
+	hp_label.text = "HP: " + str(hp)
+	
 func get_boxes(obstacle: Node) -> Array[AABB]:
 
 	var boxes: Array[AABB] = []
