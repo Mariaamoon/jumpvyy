@@ -1,6 +1,5 @@
 extends Node
 
-# Adjust these values in decibels to balance the game's sounds.
 const MASTER_VOLUME_DB: float = 0.0
 const SOUND_VOLUMES_DB: Dictionary = {
 	"snare": -15.0,
